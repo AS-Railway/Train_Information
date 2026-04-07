@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>飛鳥電気鉄道 乗り換え案内 | ASUKA LINE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Inter:wght@400;700;900&display=swap" rel="stylesheet" />
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --bg:#0b0f19; --surface:#151b2d; --surface2:#1e293b; --border:#2d3748;
+      --text:#f8fafc; --muted:#94a3b8; --ag:#1f6feb; --hk:#e879a0; --mw:#7ee787; --ay:#f8c555;
+      --local:#3fb950; --semex:#f78166; --rapid:#d2a8ff; --srapid:#ffa657;
+      --tag-f:#38bdf8; --tag-e:#4ade80; --tag-c:#fbbf24;
+      --r:20px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Noto Sans JP','Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:40px 16px 120px;display:flex;flex-direction:column;align-items:center}
+
+    header{text-align:center;margin-bottom:32px;width:100%;max-width:800px;display:flex;flex-direction:column;align-items:center}
+    .logo-wrap{margin-bottom:12px; height: 50px;}
+    .logo-img{height: 100%; width: auto; display: block;}
+    .route-badge{display:inline-block;background:var(--ag);color:#fff;font-weight:900;font-size:12px;letter-spacing:.15em;padding:4px 16px;border-radius:999px;margin-bottom:8px}
+    h1{font-size:1.8rem;font-weight:900;letter-spacing:.05em}
+    .nav-links{display:flex;gap:12px;justify-content:center;margin-top:16px}
+    .nav-link{color:var(--ag);text-decoration:none;font-size:13px;border:1px solid var(--border);padding:6px 16px;border-radius:999px;transition:all .2s;background:var(--surface)}
+    .nav-link:hover{background:var(--surface2);border-color:var(--ag)}
+
+    .wrap{width:100%;max-width:540px}
+
+    /* Search area */
+    .search-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px;box-shadow:0 20px 60px rgba(0,0,0,0.5);margin-bottom:32px}
+    .station-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-bottom:20px}
+    .st-field{display:flex;flex-direction:column;gap:6px;position:relative}
+    .st-label{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+    .st-input{background:var(--surface2);border:2px solid var(--border);border-radius:12px;padding:12px 14px;color:var(--text);font-family:inherit;font-size:15px;font-weight:700;width:100%;transition:all .2s}
+    .st-input:focus{border-color:var(--ag);outline:none;box-shadow:0 0 0 4px rgba(31,111,235,0.2)}
+    
+    .swap-btn{width:40px;height:40px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);color:var(--ag);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+
+    .ac-drop{display:none;position:absolute;top:100%;left:0;right:0;background:var(--surface2);border:2px solid var(--border);border-radius:12px;max-height:240px;overflow-y:auto;z-index:1000;box-shadow:0 20px 60px rgba(0,0,0,0.6);margin-top:6px}
+    .ac-drop.open{display:block}
+    .ac-item{display:flex;align-items:center;padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border)}
+    .ac-item:hover{background:var(--border)}
+    .ac-name{font-size:14px;font-weight:700}
+    .ac-line-tag{font-size:9px;font-weight:900;padding:2px 6px;border-radius:4px;margin-left:auto;color:#000}
+
+    .chip{display:none;background:var(--ag);color:#fff;font-size:13px;font-weight:700;padding:8px 14px;border-radius:10px;margin-top:8px;align-items:center;justify-content:space-between}
+    .chip.on{display:flex}
+    .chip-x{cursor:pointer;opacity:0.7;font-size:16px;padding:0 4px}
+
+    .row-flex{display:flex;gap:12px;margin-bottom:20px}
+    .search-btn{width:100%;background:var(--ag);color:#fff;border:none;border-radius:14px;padding:16px;font-size:16px;font-weight:900;cursor:pointer;transition:all .2s}
+
+    /* Results */
+    .results-area{display:none;margin-top:32px}
+    .results-area.on{display:block}
+    .summary-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:16px;margin-bottom:24px;scrollbar-width:none}
+    .sum-card{flex:0 0 160px;background:var(--surface);border:2px solid var(--border);border-radius:16px;padding:16px;cursor:pointer;transition:all .2s;position:relative}
+    .sum-card.active{border-color:var(--ag);background:rgba(31,111,235,0.05)}
+    .sum-time{font-family:'Inter',sans-serif;font-size:20px;font-weight:900;margin:4px 0}
+    .sum-indicator{display:flex;gap:3px;margin-top:8px}
+    .sum-line-p{width:12px;height:4px;border-radius:2px}
+
+    /* Detail Timeline */
+    .detail-view{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px;animation:slideUp .4s ease}
+    @keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    .detail-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px;border-bottom:1px solid var(--border);padding-bottom:16px}
+    .detail-route-info{font-size:11px;font-weight:800;color:var(--muted);margin-bottom:4px}
+    .detail-fare-val{font-family:'Inter',sans-serif;font-size:28px;font-weight:900;line-height:1}
+
+    .timeline{display:flex;flex-direction:column}
+    .tl-node{display:flex;min-height:60px}
+    .tl-track-col{width:32px;display:flex;flex-direction:column;align-items:center;position:relative}
+    .tl-line-v{width:4px;flex:1;background:var(--border)}
+    .tl-line-v.covered{background:var(--ag)}
+    .tl-dot{width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--border);z-index:2;margin:4px 0}
+    .tl-dot.main{border-color:var(--ag)}
+    .tl-dot.end{background:var(--ag);border-color:var(--ag)}
+    
+    .tl-main{flex:1;padding:0 0 24px 16px;display:flex;flex-direction:column}
+    .tl-time{font-family:'Inter',sans-serif;font-size:16px;font-weight:900}
+    .tl-station-row{display:flex;align-items:center;gap:10px}
+    .tl-station-name{font-size:18px;font-weight:900}
+    .tl-platform{font-size:10px;font-weight:800;color:var(--muted);background:rgba(255,255,255,0.05);padding:2px 6px;border-radius:4px}
+    
+    .tl-transport{background:var(--surface2);border-radius:12px;padding:12px;margin:8px 0;display:flex;align-items:center;gap:12px;border-left:4px solid var(--ag)}
+    .tl-svc-box{padding:4px 8px;border-radius:4px;color:#fff;font-size:11px;font-weight:900}
+    .tl-transport-info{display:flex;flex-direction:column}
+    .tl-transport-title{font-size:14px;font-weight:900;display:flex;align-items:center;gap:8px}
+    .tl-transport-meta{font-size:10px;color:var(--muted);margin-top:2px}
+
+    .tl-stop-item{display:flex;align-items:center;min-height:30px;font-size:13px;color:var(--muted)}
+    .tl-stop-item .tl-track-col{height:30px}
+    .tls-dot{width:8px;height:8px;border-radius:50%;background:var(--border);z-index:2}
+    .tls-name{flex:1;margin-left:16px;font-weight:700}
+    .tls-time{font-family:'Inter',sans-serif;font-size:11px;font-weight:600}
+    
+    .tl-transfer-callout{margin-top:10px;font-size:12px;font-weight:700;color:var(--tag-c);background:rgba(251,191,36,0.1);padding:8px 12px;border-radius:8px;display:inline-block}
+
+    footer{margin-top:40px;text-align:center;color:var(--muted);font-size:12px}
+
+    /* Numbering Styles */
+    .jr-numbering { display: inline-flex; align-items: stretch; height: 18px; font-family: 'Inter', sans-serif; font-weight: 900; font-size: 10px; border-radius: 2px; overflow: hidden; vertical-align: middle; border: 1px solid rgba(255,255,255,0.1); }
+    .jr-prefix { color: #fff; padding: 0 4px; display: flex; align-items: center; justify-content: center; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-wrap" id="logoPlace"></div>
+  <div class="route-badge">ASUKA ELECTRIC RAILWAY</div>
+  <h1>乗り換え案内・ダイヤ検索</h1>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">路線図</a>
+    <a href="fare.html" class="nav-link">運賃計算</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="search-card">
+    <div class="station-grid">
+      <div class="st-field">
+        <label class="st-label">出発</label>
+        <div class="ac-wrap">
+          <input class="st-input" id="inF" type="text" placeholder="駅名・駅番号…" autocomplete="off" />
+          <div class="ac-drop" id="drF"></div>
+        </div>
+        <div class="chip" id="chF"><span id="chFn"></span><span class="chip-x" id="clF">✕</span></div>
+      </div>
+      <div class="swap-col"><button class="swap-btn" id="btnS">⇄</button></div>
+      <div class="st-field">
+        <label class="st-label">到着</label>
+        <div class="ac-wrap">
+          <input class="st-input" id="inT" type="text" placeholder="到着駅…" autocomplete="off" />
+          <div class="ac-drop" id="drT"></div>
+        </div>
+        <div class="chip" id="chT"><span id="chTn"></span><span class="chip-x" id="clT">✕</span></div>
+      </div>
+    </div>
+    <div class="row-flex" style="align-items: flex-end;">
+      <div class="st-field" style="flex:1.2">
+        <label class="st-label">出発時刻</label>
+        <div style="display:flex;gap:8px">
+          <input type="time" class="st-input" id="tmD" />
+          <button class="st-input" id="btn20" style="width:auto;cursor:pointer;white-space:nowrap;padding:0 12px;font-size:12px;background:var(--surface2)">+20分</button>
+        </div>
+      </div>
+      <div class="st-field" style="flex:1"><label class="st-label">条件設定</label>
+        <select class="st-input" id="cond"><option value="all">おすすめ順</option><option value="fast">最短時間</option><option value="cheap">最安運賃</option></select>
+      </div>
+    </div>
+    <button class="search-btn" id="btnGo">ルートを検索する</button>
+  </div>
+
+  <div class="results-area" id="resArea">
+    <div class="summary-scroll" id="sumList"></div>
+    <div id="detCont"></div>
+  </div>
+</div>
+
+<footer>
+  飛鳥電気鉄道 統合案内システム &nbsp;·&nbsp; v2.2<br>
+  (C) 2026 ASUKA ELECTRIC RAILWAY
+</footer>
+
+<script>
+'use strict';
+document.getElementById('logoPlace').innerHTML = '<img src="assets/logo.png" class="logo-img" alt="Asuka Logo">';
+
+function genTrains() {
+  const T = []; let id = 1;
+  const add = (l, s, d, t) => {
+    const cf = RAILWAY_CONFIG[l];
+    const stps = d === 1 ? cf.stops[s].slice() : cf.stops[s].slice().reverse();
+    const tms = [t];
+    for(let i=1; i<stps.length; i++) {
+      const sIdx = stps[i];
+      const dist = Math.abs(cf.stations[sIdx].dist - cf.stations[stps[i-1]].dist);
+      const dur = Math.max(2, Math.round(dist * 1.6));
+      let dwell = 1;
+      const j = [6, 11, 19, 24];
+      if (l === 'ag' && (s === 'local' || s === 'semex')) { if (j.includes(sIdx)) dwell = 6; }
+      else if (l === 'ag' && (s === 'rapid' || s === 'srapid')) { if (j.includes(sIdx)) dwell = 2; }
+      else if (l !== 'ag' && sIdx === 0) { dwell = 5; }
+      tms.push(tms[i-1] + dur + dwell);
+    }
+    T.push({id:id++, line:l, svc:s, dir:d, stops:stps, times:tms});
+  };
+  for(let t=5*60;t<=23*60;t+=6){ add('ag','local',1,t); add('ag','local',-1,t+3); }
+  for(let t=6*60;t<=22.5*60;t+=10){ add('ag','semex',1,t+2); add('ag','semex',-1,t+7); }
+  for(let t=6*60+5;t<=22*60;t+=15){ add('ag','rapid',1,t+5); add('ag','rapid',-1,t+10); }
+  for(let t=7*60;t<=21*60;t+=30){ add('ag','srapid',1,t+8); add('ag','srapid',-1,t+15); }
+  ['hk','mw','ay'].forEach(l => {
+    for(let t=6*60;t<=23*60;t+=10){ add(l,'local',1,t); add(l,'local',-1,t+5); }
+    if(l==='mw') for(let t=7*60;t<=21*60+30;t+=45) add('mw','express',1,t+12);
+  });
+  return T;
+}
+const TRAINS = genTrains();
+
+const acF = initAC(document.getElementById('inF'),drF,chF,chFn,clF, s=>fS=s);
+const acT = initAC(document.getElementById('inT'),drT,chT,chTn,clT, s=>tS=s);
+function initAC(inEl, drEl, chEl, nameEl, clEl, onSel) {
+  let items = [];
+  const upd = () => {
+    const q = inEl.value.trim().toLowerCase();
+    if(!q){drEl.classList.remove('open');return;}
+    items = ALL_STATIONS.filter(s => s.name.includes(q) || s.code.toLowerCase().includes(q)).slice(0,10);
+    drEl.innerHTML = items.map((s,i) => `<div class="ac-item" data-i="${i}">${getNumberingHTML(s, s.lineId)}<span class="ac-name">${s.name}</span><span class="ac-line-tag" style="background:${s.lineColor}">${s.lineName}</span></div>`).join('');
+    drEl.classList.add('open');
+  };
+  inEl.oninput = upd; inEl.onfocus = upd;
+  drEl.onmousedown = e => {
+    const it = e.target.closest('.ac-item'); if(!it) return;
+    const s = items[+it.dataset.i]; inEl.value=''; nameEl.textContent = s.name;
+    chEl.classList.add('on'); drEl.classList.remove('open'); onSel(s);
+  };
+  clEl.onclick = () => { chEl.classList.remove('on'); onSel(null); };
+  return { set: s => { nameEl.textContent = s.name; chEl.classList.add('on'); onSel(s); }, clr: () => { chEl.classList.remove('on'); onSel(null); } };
+}
+
+let fS=null, tS=null;
+const tmD = document.getElementById('tmD');
+tmD.value = '08:00';
+btnS.onclick = () => { const a=fS, b=tS; if(b)acF.set(b); else acF.clr(); if(a)acT.set(a); else acT.clr(); };
+
+document.getElementById('btn20').onclick = () => {
+  const [h,m] = tmD.value.split(':').map(Number);
+  let total = h*60 + m + 20;
+  total = total % (24*60);
+  tmD.value = `${String(Math.floor(total/60)).padStart(2,'0')}:${String(total%60).padStart(2,'0')}`;
+  btnGo.click();
+};
+
+btnGo.onclick = () => {
+  if(!fS || !tS) return alert('駅名を選択してください');
+  const [h,m] = tmD.value.split(':').map(Number), start = h*60+m;
+  const fi=fS.id, ti=tS.id, fl=fS.lineId, tl=tS.lineId, cands = [];
+  if(fl === tl) {
+    TRAINS.filter(tr => tr.line === fl).forEach(tr => {
+      const sp = tr.stops.indexOf(fi), tp = tr.stops.indexOf(ti);
+      if(sp!==-1 && tp!==-1 && sp<tp && tr.times[sp]>=start) cands.push({type:'D', dep:tr.times[sp], arr:tr.times[tp], dur:tr.times[tp]-tr.times[sp], x:0, fare:getFare(fi,ti,fl,tl), legs:[{tr,sp,tp,line:fl}]});
+    });
+  } else {
+    const getX = l => l==='hk'?6 : l==='mw'?11 : l==='ay'?24 : null;
+    const xF = getX(fl), xT = getX(tl), n1 = fl==='ag'?xT:xF, n2 = tl==='ag'?xF:xT;
+    TRAINS.filter(tr => tr.line === fl).forEach(l1 => {
+      const sp1 = l1.stops.indexOf(fi), tp1 = l1.stops.indexOf(l1.line==='ag'?n2:0);
+      if(sp1!==-1 && tp1!==-1 && sp1<tp1 && l1.times[sp1]>=start) {
+        TRAINS.filter(tr => tr.line === tl).forEach(l2 => {
+          const sp2 = l2.stops.indexOf(l2.line==='ag'?n1:0), tp2 = l2.stops.indexOf(ti);
+          if(sp2!==-1 && tp2!==-1 && sp2<tp2 && l2.times[sp2]>=l1.times[tp1]+2) cands.push({type:'X', dep:l1.times[sp1], arr:l2.times[tp2], dur:l2.times[tp2]-l1.times[sp1], x:1, fare:getFare(fi,ti,fl,tl), legs:[{tr:l1,sp:sp1,tp:tp1,line:fl},{tr:l2,sp:sp2,tp:tp2,line:tl}]});
+        });
+      }
+    });
+  }
+  cands.sort((a,b)=>a.dep-b.dep);
+  const out = []; if(cands.length) {
+    out.push({tag:'早', cls:'tag-f', ...([...cands].sort((a,b)=>a.dur-b.dur)[0])});
+    out.push({tag:'楽', cls:'tag-e', ...([...cands].sort((a,b)=>a.x-b.x || a.dur-b.dur)[0])});
+    out.push({tag:'安', cls:'tag-c', ...([...cands].sort((a,b)=>a.fare-b.fare || a.dur-b.dur)[0])});
+  }
+  render(out);
+};
+
+const SVC_LABEL = {local:'各駅停車',semex:'準急',rapid:'快速',srapid:'特快',express:'急行'};
+function render(routes) {
+  resArea.classList.add('on'); sumList.innerHTML=''; detCont.innerHTML='';
+  if(!routes.length){ resArea.innerHTML='<div class="nores">該当ルートなし</div>'; return; }
+  routes.forEach((r,i) => {
+    const el = document.createElement('div'); el.className = 'sum-card'+(i===0?' active':'');
+    el.innerHTML=`<div class="sum-top"><div class="sum-tag ${r.cls}">${r.tag}</div><div class="sum-meta">${r.x?'乗換1回':'直通'}</div></div><div class="sum-time">${fmtTime(r.dep)} → ${fmtTime(r.arr)}</div><div class="sum-meta">${r.dur}分 / ${r.fare}円</div><div class="sum-indicator">${r.legs.map(l => `<div class="sum-line-p" style="background:${RAILWAY_CONFIG[l.line].color}"></div>`).join('')}</div>`;
+    el.onclick = () => { document.querySelectorAll('.sum-card').forEach(n=>n.classList.remove('active')); el.classList.add('active'); showDet(r); };
+    sumList.appendChild(el);
+  });
+  showDet(routes[0]);
+}
+
+function showDet(r) {
+  let html = `<div class="detail-view"><div class="detail-header"><div><div class="detail-route-info">ROUTE DETAILS</div><div style="font-weight:900;font-size:18px">${RAILWAY_CONFIG[r.legs[0].line].lineName} 経由</div></div><div class="detail-fare-wrap"><div class="sum-meta">合計運賃</div><div class="detail-fare-val">${r.fare}<span class="detail-fare-unit">円</span></div></div></div><div class="timeline">`;
+  r.legs.forEach((leg, idx) => {
+    const cf = RAILWAY_CONFIG[leg.line];
+    const s1 = cf.stations[leg.tr.stops[leg.sp]], s2 = cf.stations[leg.tr.stops[leg.tp]];
+    html += `<div class="tl-node"><div class="tl-track-col"><div class="tl-dot main"></div><div class="tl-line-v covered"></div></div><div class="tl-main"><div class="tl-time-box"><span class="tl-time">${fmtTime(leg.tr.times[leg.sp])}発</span></div><div class="tl-station-row"><div class="tl-station-name">${s1.name}</div><div class="tl-platform">${s1.track}</div></div></div></div>`;
+    html += `<div class="tl-node"><div class="tl-track-col"><div class="tl-line-v covered"></div></div><div class="tl-main"><div class="tl-transport"><div class="tl-svc-box" style="background:${cf.color}">${SVC_LABEL[leg.tr.svc]}</div><div class="tl-transport-info"><div class="tl-transport-title">${getLineIconHTML(leg.line)} ${cf.lineName} ${SVC_LABEL[leg.tr.svc]}</div><div class="tl-transport-meta">${cf.lineName} &nbsp;·&nbsp; ${leg.tp - leg.sp}駅停車 (${leg.tr.times[leg.tp]-leg.tr.times[leg.sp]}分)</div></div></div></div></div>`;
+    for(let i = leg.sp + 1; i < leg.tp; i++) {
+      const s = cf.stations[leg.tr.stops[i]];
+      html += `<div class="tl-stop-item"><div class="tl-track-col"><div class="tl-line-v covered"></div><div class="tls-dot"></div><div class="tl-line-v covered"></div></div><div class="tls-name">・ ${s.name}</div><div class="tl-platform" style="font-size:9px">${s.track}</div><div class="tls-time">${fmtTime(leg.tr.times[i])}</div></div>`;
+    }
+    const isL = idx === r.legs.length - 1;
+    html += `<div class="tl-node"><div class="tl-track-col"><div class="tl-dot ${isL?'end':'main'}"></div>${isL?'':'<div class="tl-line-v"></div>'}</div><div class="tl-main"><div class="tl-time-box"><span class="tl-time">${fmtTime(leg.tr.times[leg.tp])}着</span></div><div class="tl-station-row"><div class="tl-station-name">${s2.name}</div><div class="tl-platform">${s2.track}</div></div>${!isL?`<div class="tl-transfer-callout">⏳ 乗り換え時間 ${r.legs[idx+1].tr.times[r.legs[idx+1].sp]-leg.tr.times[leg.tp]}分</div>`:''}</div></div>`;
+  });
+  detCont.innerHTML = html + `</div></div>`;
+}
+</script>
+</body>
+</html>

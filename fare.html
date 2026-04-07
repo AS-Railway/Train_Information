@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>飛鳥電気鉄道 運賃計算 | ASUKA FARE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --bg:#0f172a; --surface:#1e293b; --surface2:#334155; --border:#475569;
+      --text:#f1f5f9; --muted:#94a3b8; --ag:#38bdf8; --hk:#f472b6; --mw:#4ade80; --ay:#fbbf24;
+      --r:16px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Noto Sans JP','Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:40px 16px;display:flex;flex-direction:column;align-items:center}
+
+    header{text-align:center;margin-bottom:40px;width:100%;max-width:800px;display:flex;flex-direction:column;align-items:center}
+    .logo-wrap{margin-bottom:12px; height: 50px;}
+    .logo-img{height: 100%; width: auto; display: block;}
+    .badge{display:inline-block;background:var(--ag);color:#fff;font-weight:900;font-size:12px;letter-spacing:.1em;padding:4px 14px;border-radius:999px;margin-bottom:10px}
+    h1{font-size:1.8rem;font-weight:900;letter-spacing:.05em}
+    .nav-links{display:flex;gap:12px;justify-content:center;margin-top:16px}
+    .nav-link{color:var(--ag);text-decoration:none;font-size:13px;border:1px solid var(--border);padding:6px 16px;border-radius:999px;transition:all .2s;background:var(--surface)}
+    .nav-link:hover{background:var(--surface2);border-color:var(--ag)}
+
+    .wrap{width:100%;max-width:540px}
+    .fare-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:32px;box-shadow:0 15px 50px rgba(0,0,0,0.5);position:relative;overflow:hidden}
+    .fare-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg, var(--ag), var(--hk), var(--mw), var(--ay))}
+    
+    .field-group{margin-bottom:24px;position:relative}
+    .label{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;display:block}
+    .input{width:100%;background:var(--surface2);border:2px solid var(--border);border-radius:12px;padding:14px 18px;color:var(--text);font-family:inherit;font-size:16px;font-weight:700;transition:all .2s}
+    .input:focus{outline:none;border-color:var(--ag);box-shadow:0 0 0 4px rgba(56,189,248,0.2)}
+    
+    .swap-v{display:flex;justify-content:center;margin:-10px 0 10px}
+    .swap-btn{width:44px;height:44px;border-radius:50%;border:2px solid var(--border);background:var(--surface2);color:var(--ag);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2;transition:all .2s}
+    .swap-btn:hover{border-color:var(--ag);transform:rotate(180deg)}
+
+    .ac-drop{display:none;position:absolute;top:100%;left:0;right:0;background:var(--surface2);border:2px solid var(--border);border-radius:12px;max-height:260px;overflow-y:auto;z-index:100;box-shadow:0 20px 60px rgba(0,0,0,0.6);margin-top:8px}
+    .ac-drop.open{display:block}
+    .ac-item{display:flex;align-items:center;padding:12px 18px;cursor:pointer;border-bottom:1px solid var(--border)}
+    .ac-item:hover{background:var(--border)}
+    .ac-name{font-size:15px;font-weight:700}
+    .ac-line{font-size:10px;font-weight:900;padding:2px 8px;border-radius:4px;margin-left:auto;color:#000}
+
+    .res-box{display:none;margin-top:32px;padding-top:32px;border-top:1px solid var(--border);animation:fadeIn .3s ease}
+    .res-box.on{display:block}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    
+    .res-grid{display:grid;grid-template-columns:1fr auto;align-items:flex-end}
+    .res-label{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+    .res-val{font-family:'Inter',sans-serif;font-size:48px;font-weight:900;line-height:1;color:var(--text)}
+    .res-unit{font-size:16px;font-weight:700;margin-left:4px;color:var(--muted)}
+    
+    .res-info{margin-top:20px;padding:16px;background:rgba(255,255,255,0.03);border-radius:12px;border:1px solid var(--border)}
+    .route-path{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:800}
+    .dist-tag{font-size:11px;color:var(--muted);margin-top:4px}
+
+    footer{margin-top:80px;text-align:center;color:var(--muted);font-size:12px;opacity:0.6}
+
+    /* Numbering Styles */
+    .jr-numbering { display: inline-flex; align-items: stretch; height: 18px; font-family: 'Inter', sans-serif; font-weight: 900; font-size: 10px; margin-right: 8px; border-radius: 2px; overflow: hidden; vertical-align: middle; border: 1px solid rgba(255,255,255,0.1); }
+    .jr-prefix { color: #fff; background: var(--ag); padding: 0 4px; display: flex; align-items: center; justify-content: center; min-width: 18px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-wrap" id="logoPlace"></div>
+  <div class="badge">ASUKA RAILWAY FARE</div>
+  <h1>運賃計算・経路確認</h1>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">路線図</a>
+    <a href="timetable.html" class="nav-link">乗り換え案内</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="fare-card">
+    <div class="field-group">
+      <label class="label">出発駅</label>
+      <div class="ac-wrap">
+        <input class="input" id="inF" type="text" placeholder="駅名・駅番号…" autocomplete="off" />
+        <div class="ac-drop" id="drF"></div>
+      </div>
+    </div>
+    
+    <div class="swap-v"><button class="swap-btn" id="btnS">⇅</button></div>
+    
+    <div class="field-group">
+      <label class="label">到着駅</label>
+      <div class="ac-wrap">
+        <input class="input" id="inT" type="text" placeholder="到着駅…" autocomplete="off" />
+        <div class="ac-drop" id="drT"></div>
+      </div>
+    </div>
+
+    <div class="res-box" id="resBox">
+      <div class="res-grid">
+        <div>
+          <div class="res-label">普通旅客運賃</div>
+          <div class="res-val" id="resV">0</div><span class="res-unit">円</span>
+        </div>
+        <div style="text-align:right">
+          <div class="res-label">営業キロ</div>
+          <div style="font-family:'Inter',sans-serif;font-size:20px;font-weight:800"><span id="resK">0.0</span><span style="font-size:12px;margin-left:4px">km</span></div>
+        </div>
+      </div>
+      <div class="res-info">
+        <div class="route-path" id="resP"></div>
+        <div class="dist-tag" id="resD"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  飛鳥電気鉄道 統合運賃管理システム<br>
+  ※ 2026年4月1日 改定運賃
+</footer>
+
+<script>
+'use strict';
+document.getElementById('logoPlace').innerHTML = '<img src="assets/logo.png" class="logo-img" alt="Asuka Logo">';
+
+let fS=null, tS=null;
+function initAuto(inEl, drEl, onSel) {
+  let items = [];
+  inEl.oninput = () => {
+    const q = inEl.value.trim().toLowerCase();
+    if(!q){drEl.classList.remove('open');return;}
+    items = ALL_STATIONS.filter(s => s.name.includes(q) || s.code.toLowerCase().includes(q)).slice(0, 8);
+    drEl.innerHTML = items.map((s,i) => `
+      <div class="ac-item" data-i="${i}">
+        ${getNumberingHTML(s, s.lineId)}
+        <span class="ac-name">${s.name}</span>
+        <span class="ac-line" style="background:${s.lineColor}">${s.lineName}</span>
+      </div>`).join('');
+    drEl.classList.add('open');
+  };
+  drEl.onmousedown = e => {
+    const it = e.target.closest('.ac-item'); if(!it) return;
+    const s = items[+it.dataset.i]; inEl.value = s.name;
+    drEl.classList.remove('open'); onSel(s); update();
+  };
+}
+initAuto(inF, drF, s => fS=s);
+initAuto(inT, drT, s => tS=s);
+btnS.onclick = () => { const a=fS, b=tS; fS=b; tS=a; inF.value=fS?fS.name:''; inT.value=tS?tS.name:''; update(); };
+
+function update() {
+  if(!fS || !tS){ resBox.classList.remove('on'); return; }
+  let k = 0, f = getFare(fS.id, tS.id, fS.lineId, tS.lineId);
+  if(fS.lineId === tS.lineId) k = Math.abs(fS.dist - tS.dist);
+  else {
+    const j = {hk:6,mw:11,ay:24,ag:null};
+    const xF = fS.lineId==='ag'?fS.dist : RAILWAY_CONFIG.ag.stations[j[fS.lineId]].dist;
+    const xT = tS.lineId==='ag'?tS.dist : RAILWAY_CONFIG.ag.stations[j[tS.lineId]].dist;
+    k = (fS.lineId==='ag'?0:fS.dist) + Math.abs(xF-xT) + (tS.lineId==='ag'?0:tS.dist);
+  }
+  resV.textContent = f; resK.textContent = k.toFixed(1);
+  resP.innerHTML = `<span style="color:${fS.lineColor}">${fS.name}</span> → <span style="color:${tS.lineColor}">${tS.name}</span>`;
+  resD.textContent = `${fS.corpName} · 接続駅割引適用`;
+  resBox.classList.add('on');
+}
+</script>
+</body>
+</html>

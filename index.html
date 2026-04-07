@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>飛鳥電気鉄道 路線図 | ASUKA RAILWAY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Inter:wght@400;700;900&display=swap" rel="stylesheet" />
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --bg:#0d1117; --surface:#161b22; --surface2:#21262d; --border:#30363d;
+      --text:#e6edf3; --muted:#8b949e;
+      --ag:#1f6feb; --hk:#e879a0; --mw:#7ee787; --ay:#f8c555;
+      --local:#3fb950; --semex:#f78166; --rapid:#d2a8ff; --srapid:#ffa657;
+      --r:16px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Noto Sans JP','Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:40px 16px 100px;display:flex;flex-direction:column;align-items:center}
+
+    header{text-align:center;margin-bottom:40px;width:100%;max-width:800px;display:flex;flex-direction:column;align-items:center}
+    .logo-wrap{margin-bottom:12px; height: 50px;}
+    .logo-img{height: 100%; width: auto; display: block;}
+    .route-badge{display:inline-block;background:var(--ag);color:#fff;font-weight:900;font-size:12px;letter-spacing:.15em;padding:4px 16px;border-radius:999px;margin-bottom:8px}
+    h1{font-size:1.8rem;font-weight:900;letter-spacing:.05em}
+    .nav-links{display:flex;gap:12px;justify-content:center;margin-top:20px}
+    .nav-link{color:var(--ag);text-decoration:none;font-size:13px;border:1px solid var(--border);padding:6px 18px;border-radius:999px;transition:all .2s;background:var(--surface)}
+    .nav-link:hover{background:var(--surface2);border-color:var(--ag)}
+
+    .wrap{width:100%;max-width:800px}
+    .tabs{display:flex;gap:8px;margin-bottom:24px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+    .tab{padding:10px 20px;background:var(--surface);border:1px solid var(--border);border-radius:12px;cursor:pointer;font-weight:800;font-size:14px;white-space:nowrap;transition:all .2s;display:flex;align-items:center;gap:8px}
+    .tab.active{border-color:currentColor;background:rgba(255,255,255,0.05)}
+    .tab-dot{width:10px;height:10px;border-radius:50%}
+
+    .map-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:30px;min-height:400px;box-shadow:0 10px 40px rgba(0,0,0,0.4)}
+    .st-row{display:flex;align-items:center;min-height:54px}
+    .st-track{width:60px;display:flex;flex-direction:column;align-items:center;position:relative;flex-shrink:0}
+    .st-line-v{width:6px;flex:1;background:var(--muted);position:relative}
+    .st-line-v.active{background:currentColor}
+    .st-dot{width:16px;height:16px;border-radius:50%;background:var(--bg);border:3.5px solid var(--muted);z-index:5;margin:4px 0;transition:transform .2s}
+    .st-dot.active{border-color:currentColor;background:currentColor}
+    .st-row:hover .st-dot{transform:scale(1.2)}
+    
+    .st-info{flex:1;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;border-radius:10px;transition:all .2s}
+    .st-info:hover{background:var(--surface2)}
+    .st-main{display:flex;flex-direction:column}
+    .st-jp{font-size:16px;font-weight:800}
+    .st-labelinfo{display:flex;align-items:center;margin-top:2px}
+    .st-badges{display:flex;gap:4px}
+    .badge{font-size:10px;font-weight:900;padding:2px 8px;border-radius:4px;color:#000}
+    .xfer-hint{font-size:10px;font-weight:800;padding:2px 8px;border-radius:4px;background:rgba(255,255,255,0.1);color:var(--muted);margin-left:10px}
+
+    .legend{margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));gap:16px;background:var(--surface);padding:24px;border-radius:var(--r);border:1px solid var(--border)}
+    .lg-item{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700}
+    .lg-box{width:24px;height:8px;border-radius:2px}
+
+    footer{margin-top:60px;text-align:center;color:var(--muted);font-size:12px}
+
+    /* Numbering Styles */
+    .jr-numbering { display: inline-flex; align-items: stretch; height: 18px; font-family: 'Inter', sans-serif; font-weight: 900; font-size: 10px; margin-right: 8px; border-radius: 2px; overflow: hidden; vertical-align: middle; border: 1px solid rgba(255,255,255,0.1); }
+    .jr-prefix { color: #fff; background: var(--ag); padding: 0 4px; display: flex; align-items: center; justify-content: center; min-width: 18px; }
+    .jr-code { background: #fff; color: #121212; padding: 0 4px; display: flex; align-items: center; justify-content: center; min-width: 18px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-wrap" id="logoPlace"></div>
+  <div class="route-badge">ASUKA ELECTRIC RAILWAY</div>
+  <h1>路線図・停車駅案内</h1>
+  <div class="nav-links">
+    <a href="fare.html" class="nav-link">運賃計算</a>
+    <a href="timetable.html" class="nav-link">乗り換え案内</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <div class="map-card">
+    <div class="map-content" id="mapContent"></div>
+  </div>
+  <div class="legend">
+    <div class="lg-item"><div class="lg-box" style="background:var(--local)"></div>普通</div>
+    <div class="lg-item"><div class="lg-box" style="background:var(--semex)"></div>準急</div>
+    <div class="lg-item"><div class="lg-box" style="background:var(--rapid)"></div>快速</div>
+    <div class="lg-item"><div class="lg-box" style="background:var(--srapid)"></div>特快</div>
+    <div class="lg-item"><div class="lg-box" style="background:var(--muted)"></div>停車駅</div>
+  </div>
+</div>
+
+<footer>
+  飛鳥電気鉄道 統合路線図システム &nbsp;·&nbsp; 仮ダイヤ運用中<br>
+  (C) 2026 ASUKA ELECTRIC RAILWAY
+</footer>
+
+<script>
+'use strict';
+document.getElementById('logoPlace').innerHTML = '<img src="assets/logo.png" class="logo-img" alt="Asuka Logo">';
+
+const cont = document.getElementById('mapContent');
+const tabs = document.getElementById('tabs');
+
+// Initial Tabs
+Object.values(RAILWAY_CONFIG).forEach(line => {
+  const t = document.createElement('div');
+  t.className = 'tab' + (line.id === 'ag' ? ' active' : '');
+  t.dataset.id = line.id;
+  t.style.color = line.color;
+  t.innerHTML = `<div class="tab-dot" style="background:${line.color}"></div>${line.lineName}`;
+  tabs.appendChild(t);
+});
+
+function renderLine(lineId) {
+  const line = RAILWAY_CONFIG[lineId];
+  cont.innerHTML = '';
+  cont.style.color = line.color;
+  
+  line.stations.forEach((st, i) => {
+    const isFirst = i === 0, isLast = i === line.stations.length - 1;
+    const row = document.createElement('div'); row.className = 'st-row';
+    const track = document.createElement('div'); track.className = 'st-track';
+    track.innerHTML = `<div class="st-line-v ${!isFirst?'active':''}"></div><div class="st-dot active"></div><div class="st-line-v ${!isLast?'active':''}"></div>`;
+    
+    const info = document.createElement('div'); info.className = 'st-info';
+    const main = document.createElement('div'); main.className = 'st-main';
+    main.innerHTML = `<span class="st-jp">${st.name}</span><div class="st-labelinfo">${getNumberingHTML(st, lineId)} ${st.xfer?`<span class="xfer-hint">${RAILWAY_CONFIG[st.xfer].lineName} 乗換</span>`:''}</div>`;
+    
+    const badges = document.createElement('div'); badges.className = 'st-badges';
+    Object.keys(line.stops).forEach(svc => {
+      if (line.stops[svc].includes(i)) {
+        const b = document.createElement('span'); b.className = 'badge';
+        b.style.background = `var(--${svc})`;
+        b.textContent = svc === 'local'?'普通':svc==='semex'?'準急':svc==='rapid'?'快速':svc==='srapid'?'特快':'急行';
+        if(lineId === 'mw' && svc === 'express') b.textContent = '急行';
+        badges.appendChild(b);
+      }
+    });
+    
+    info.appendChild(main); info.appendChild(badges);
+    row.appendChild(track); row.appendChild(info);
+    cont.appendChild(row);
+  });
+}
+
+tabs.onclick = (e) => {
+  const t = e.target.closest('.tab'); if(!t) return;
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  t.classList.add('active'); renderLine(t.dataset.id);
+};
+
+renderLine('ag');
+</script>
+</body>
+</html>
